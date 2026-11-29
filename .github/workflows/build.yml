@@ -11,6 +11,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Show repository files (for debugging)
+        run: |
+          echo "Branch: $GITHUB_REF_NAME"
+          find . -not -path './.git/*' -type f | head -n 100
+
       - name: Find and unzip the project
         run: |
           # If the repo already contains an unzipped project at the root, use it as is.
@@ -19,9 +24,10 @@ jobs:
             exit 0
           fi
           # Otherwise find any zip in the repo (any name, any case) and unzip it.
-          ZIP=$(find . -type f -iname '*.zip' -not -path './.git/*' | head -n 1)
+          ZIP=$(find . -type f \( -iname '*.zip' -o -iname '*.zip.*' \) -not -path './.git/*' | head -n 1)
           if [ -z "$ZIP" ]; then
-            echo "No .zip file found in the repository." >&2
+            echo "No .zip file found on branch $GITHUB_REF_NAME." >&2
+            echo "Check the file list above: the zip must be committed to THIS branch." >&2
             exit 1
           fi
           echo "Found zip: $ZIP"
@@ -62,4 +68,3 @@ jobs:
         with:
           name: practicepvp-mod
           path: dist/*.jar
-          
